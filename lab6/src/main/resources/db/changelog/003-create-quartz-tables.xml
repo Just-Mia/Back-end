@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+
+    <changeSet id="003-create-quartz-tables" author="course" dbms="postgresql,h2">
+        <sqlFile path="db/quartz/tables_postgres.sql"
+                 relativeToChangelogFile="false"
+                 splitStatements="true"
+                 stripComments="true"
+                 endDelimiter=";"/>
+        <rollback>
+            <sql>
+                DROP TABLE qrtz_fired_triggers;
+                DROP TABLE qrtz_paused_trigger_grps;
+                DROP TABLE qrtz_scheduler_state;
+                DROP TABLE qrtz_locks;
+                DROP TABLE qrtz_calendars;
+                DROP TABLE qrtz_blob_triggers;
+                DROP TABLE qrtz_simprop_triggers;
+                DROP TABLE qrtz_cron_triggers;
+                DROP TABLE qrtz_simple_triggers;
+                DROP TABLE qrtz_triggers;
+                DROP TABLE qrtz_job_details;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
