@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: shipping-service
+
+server:
+  port: 8084
+
+shipping:
+  simulated-delay-ms: 1000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
