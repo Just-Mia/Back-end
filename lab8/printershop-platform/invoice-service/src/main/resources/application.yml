@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: invoice-service
+
+server:
+  port: 8083
+
+invoice:
+  simulated-delay-ms: 1000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

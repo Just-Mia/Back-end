@@ -1,0 +1,167 @@
+
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8081/realms/course-realm
+
+### отримання токена
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=admin&password=admin123
+
+### отримання токена юзер
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=customer&password=customer123
+
+
+
+
+### список усіх
+GET {{baseUrl}}/api/products
+
+
+###  за ID
+GET {{baseUrl}}/api/products/1
+
+
+
+
+### створити новий
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJadlZqazZTQTU4bGt2V0dfVE9YSzgwZUNxZmMwMFh2VDVNYUJ1OTNuVmgwIn0.eyJleHAiOjE3OTU4NzYxNzIsImlhdCI6MTc5NTg3NTg3MiwianRpIjoiMGVhNzc4MzAtMjYzYy00ZTdiLTg5NzYtNjM2YjE2YmU3MmQxIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI0MjI0OTgwMC03NDVhLTRkOGUtOTUwNC1lN2VjOWMzNzAzNzQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiIxN2Y5NWYyYy05YTVmLTQ3MmItOTkyMS0xZTU1OTg1MzBiMDAiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxN2Y5NWYyYy05YTVmLTQ3MmItOTkyMS0xZTU1OTg1MzBiMDAiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.f73wEg20C2z-dEup5loI-0LhekqGcoaun11DmQrHeyKU-1yL385Fe43Ey_VfZu_TyvonynDKs3hlQNuSCl6RG21fHWN67lh2h5vBU-J_DittZst2lguTZIQpcR33oz10Tp_x2jTSqDUgeqAJMWIq8wcWnzWXgcvbmiXSHBCBKGIDjfiRsJ1UfhkCtm7jgJ7o6nQXRq3Suvmnc3yVjx1GkD4hbxxqrY_uJ3Lc6JPZVQ1nR5gl53om92XrSJVU0gPz__SPx1yRbVtAdtdcnA_rG-w8BtiMeB5ohVq2f1Rzb0LY6dVTMfHzTZJSH5H2en9jSu-g0B8ONAMEVJpzmA09CA
+
+{
+  "name": "Black filament",
+  "description": "1kg of black filament"
+}
+
+
+### оновити товар
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Updated Laptop Model",
+  "description": "High performance laptop with upgraded 32GB RAM"
+}
+
+
+### видалити товар
+DELETE {{baseUrl}}/api/products/2
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+
+
+
+### створити товар - помил
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Should Fail Product",
+  "description": "Regular user should not be allowed to create products"
+}
+
+
+### створити товар без авторизації
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Should Fail Unauthenticated",
+  "description": "No auth token provided"
+}
+
+
+### оновити товар  -помил
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Attempted edit by user",
+  "description": "Should fail"
+}
+
+
+### видалити товар  помил
+DELETE {{baseUrl}}/api/products/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+### створити нове замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJadlZqazZTQTU4bGt2V0dfVE9YSzgwZUNxZmMwMFh2VDVNYUJ1OTNuVmgwIn0.eyJleHAiOjE3OTU4NzcwNjMsImlhdCI6MTc5NTg3Njc2MywianRpIjoiZmViMGVlMTItY2YyYy00OTFkLThhYjEtYTljMTdiZTU4N2UxIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI0MjI0OTgwMC03NDVhLTRkOGUtOTUwNC1lN2VjOWMzNzAzNzQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiI0OWQ5ZWMzYS00ODBiLTQ4YTItOWFjYi1jZjlhZGI3NGQwYmMiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiI0OWQ5ZWMzYS00ODBiLTQ4YTItOWFjYi1jZjlhZGI3NGQwYmMiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.cDC9DL9D-jj72aYljbgoPsnNxXkSkWiPQrH3csxP0WJUnEpetYBSDf7YX0n_owBxw8WokHN_ruoqX2hUjWA7vPuMpzvx7GP_9Ng7ZnU7LWd6LxG_dFUvC_2e262DE05aQvr-rgsIqYBfg2q6tvH4y5g0MAsZkSzUn9vN93IJEht9eY4nD6VFJ8avLb_6jKpZ_KgCu5oVjbCIR0QCGjBulvPZJGi7IBn1fpq0JsiTB9ZoY8DbLXu-yF2g4vwWr1Y-ziNhlwZ7tKYGELTpWRDmPMz7ZAd7wkGBKCsJHxzdGTQ5Z0Ab4ucNwNDRpFf4RE3aI879Gv_PgYDvx2yFRsVTWw
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 2, "quantity": 1 }
+  ]
+}
+
+
+### переглянути замовлення
+GET {{baseUrl}}/api/orders/mine
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJadlZqazZTQTU4bGt2V0dfVE9YSzgwZUNxZmMwMFh2VDVNYUJ1OTNuVmgwIn0.eyJleHAiOjE3OTU4NzcwNjMsImlhdCI6MTc5NTg3Njc2MywianRpIjoiZmViMGVlMTItY2YyYy00OTFkLThhYjEtYTljMTdiZTU4N2UxIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI0MjI0OTgwMC03NDVhLTRkOGUtOTUwNC1lN2VjOWMzNzAzNzQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiI0OWQ5ZWMzYS00ODBiLTQ4YTItOWFjYi1jZjlhZGI3NGQwYmMiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiI0OWQ5ZWMzYS00ODBiLTQ4YTItOWFjYi1jZjlhZGI3NGQwYmMiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.cDC9DL9D-jj72aYljbgoPsnNxXkSkWiPQrH3csxP0WJUnEpetYBSDf7YX0n_owBxw8WokHN_ruoqX2hUjWA7vPuMpzvx7GP_9Ng7ZnU7LWd6LxG_dFUvC_2e262DE05aQvr-rgsIqYBfg2q6tvH4y5g0MAsZkSzUn9vN93IJEht9eY4nD6VFJ8avLb_6jKpZ_KgCu5oVjbCIR0QCGjBulvPZJGi7IBn1fpq0JsiTB9ZoY8DbLXu-yF2g4vwWr1Y-ziNhlwZ7tKYGELTpWRDmPMz7ZAd7wkGBKCsJHxzdGTQ5Z0Ab4ucNwNDRpFf4RE3aI879Gv_PgYDvx2yFRsVTWw
+
+
+### Переглянути інформацію
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Перегляд токена
+GET {{baseUrl}}/ui/token
+
+
+
+### опис = назва
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Mouse",
+  "description": "mouse"
+}
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+Content-Type: application/json
+
+{"items":[{"productId":1,"quantity":2}]}
+
+
+### підготовка замовлення
+GET {{baseUrl}}/api/orders/1/fulfillment
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
+}
+
+### результат обробки події
+GET http://localhost:8082/notifications
