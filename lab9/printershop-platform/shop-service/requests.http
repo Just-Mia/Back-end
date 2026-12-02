@@ -1,0 +1,178 @@
+
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8081/realms/course-realm
+
+### отримання токена
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=admin&password=admin123
+
+### отримання токена юзер
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=customer&password=customer123
+
+
+
+
+### список усіх
+GET {{baseUrl}}/api/products
+
+
+###  за ID
+GET {{baseUrl}}/api/products/1
+
+
+
+
+### створити новий
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Wireless Mouse",
+  "description": "Ergonomic wireless optical mouse"
+}
+
+
+### оновити товар
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Updated Laptop Model",
+  "description": "High performance laptop with upgraded 32GB RAM"
+}
+
+
+### видалити товар
+DELETE {{baseUrl}}/api/products/2
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+
+
+
+### створити товар - помил
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Should Fail Product",
+  "description": "Regular user should not be allowed to create products"
+}
+
+
+### створити товар без авторизації
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Should Fail Unauthenticated",
+  "description": "No auth token provided"
+}
+
+
+### оновити товар  -помил
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Attempted edit by user",
+  "description": "Should fail"
+}
+
+
+### видалити товар  помил
+DELETE {{baseUrl}}/api/products/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+### створити нове замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 2, "quantity": 1 }
+  ]
+}
+
+
+### переглянути замовлення
+GET {{baseUrl}}/api/orders/mine
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Переглянути інформацію
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Перегляд токена
+GET {{baseUrl}}/ui/token
+
+
+
+### опис = назва
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Mouse",
+  "description": "mouse"
+}
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+Content-Type: application/json
+
+{"items":[{"productId":1,"quantity":2}]}
+
+
+### підготовка замовлення
+GET {{baseUrl}}/api/orders/1/fulfillment
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
+}
+
+### результат обробки події
+GET http://localhost:8082/notifications
+
+
+### ціна товару
+GET {{baseUrl}}/api/products/1/price
+
+### залишок товару
+GET {{baseUrl}}/api/products/1/stock
+
+### сума замовлення зі знижкою
+GET {{baseUrl}}/api/orders/1/total
+Authorization: Bearer PASTE_USER_TOKEN_HERE

@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: shop-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5435/psDatabase?gmtZoneConversionOverride=UTC
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  docker:
+    compose:
+      enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: backend-app
+            client-authentication-method: none
+            authorization-grant-type: authorization_code
+            scope: openid,profile
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8081/realms/course-realm
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8081/realms/course-realm
+
+  liquibase:
+    change-log: db/changelog/changelog-master.xml
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        max.block.ms: 5000
+
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+
+    overwrite-existing-jobs: true
+    wait-for-jobs-to-complete-on-shutdown: true
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+      org.quartz.threadPool.threadCount: 3
+
+      org.quartz.jobStore.misfireThreshold: 10000
+
+server:
+  port: 8080
+
+shop:
+  async:
+    core-pool-size: 4
+    max-pool-size: 8
+    queue-capacity: 20
+    thread-name-prefix: shop-async-
+    wait-timeout-ms: 3000
+
+  remote:
+    invoice-url: ${INVOICE_SERVICE_URL:http://localhost:8083}
+    shipping-url: ${SHIPPING_SERVICE_URL:http://localhost:8084}
+    timeout-ms: 5000
+
+  messaging:
+    send-timeout-ms: 5000
+
+  pricing:
+    client: ${PRICING_CLIENT:http}
+    rest-url: ${CATALOG_SERVICE_URL:http://localhost:8085}
+    grpc-target: ${CATALOG_GRPC_TARGET:localhost:9085}
+    connect-timeout-ms: 1000
+    read-timeout-ms: 2000
+    grpc-deadline-ms: 2000
