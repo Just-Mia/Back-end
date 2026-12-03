@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="007-entity-versions-triggers" author="course" dbms="postgresql">
+        <sql>
+            CREATE TABLE entity_versions (
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                table_name VARCHAR(64) NOT NULL,
+                entity_id INT NOT NULL,
+                version INT NOT NULL,
+                operation CHAR(1) NOT NULL,
+                data JSONB NOT NULL,
+                changed_at TIMESTAMP NOT NULL DEFAULT now(),
+                changed_by VARCHAR(128),
+                CONSTRAINT uq_entity_versions UNIQUE (table_name, entity_id, version)
+            )
+        </sql>
+        <sql splitStatements="false">
+            CREATE FUNCTION entity_versioning() RETURNS trigger AS $$
+            DECLARE
+                snapshot JSONB;
+                eid INT;
+                next_version INT;
+            BEGIN
+                IF TG_OP = 'DELETE' THEN
+                    snapshot := to_jsonb(OLD);
+                ELSE
+                    snapshot := to_jsonb(NEW);
+                END IF;
+                eid := (snapshot ->> 'id')::INT;
+                SELECT COALESCE(MAX(version), 0) + 1 INTO next_version
+                FROM entity_versions WHERE table_name = TG_TABLE_NAME AND entity_id = eid;
+                INSERT INTO entity_versions (table_name, entity_id, version, operation, data, changed_by)
+                VALUES (TG_TABLE_NAME, eid, next_version, substr(TG_OP, 1, 1), snapshot, snapshot ->> 'updated_by');
+                RETURN NULL;
+            END;
+            $$ LANGUAGE plpgsql
+        </sql>
+        <sql>
+            CREATE TRIGGER trg_products_versioning AFTER INSERT OR UPDATE OR DELETE ON products
+                FOR EACH ROW EXECUTE FUNCTION entity_versioning();
+            CREATE TRIGGER trg_orders_versioning AFTER INSERT OR UPDATE OR DELETE ON orders
+                FOR EACH ROW EXECUTE FUNCTION entity_versioning();
+            CREATE TRIGGER trg_order_items_versioning AFTER INSERT OR UPDATE OR DELETE ON order_items
+                FOR EACH ROW EXECUTE FUNCTION entity_versioning()
+        </sql>
+        <rollback>
+            <sql>
+                DROP TRIGGER trg_order_items_versioning ON order_items;
+                DROP TRIGGER trg_orders_versioning ON orders;
+                DROP TRIGGER trg_products_versioning ON products;
+                DROP FUNCTION entity_versioning();
+                DROP TABLE entity_versions;
+            </sql>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

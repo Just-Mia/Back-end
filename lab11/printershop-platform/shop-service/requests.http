@@ -1,0 +1,235 @@
+
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8081/realms/course-realm
+
+### отримання токена
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=admin&password=admin123
+
+### отримання токена юзер
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=customer&password=customer123
+
+
+
+
+### список усіх
+GET {{baseUrl}}/api/products
+
+
+###  за ID
+GET {{baseUrl}}/api/products/1
+
+
+
+
+### створити новий
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Wireless Mouse",
+  "description": "Ergonomic wireless optical mouse"
+}
+
+
+### оновити товар
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Updated Laptop Model",
+  "description": "High performance laptop with upgraded 32GB RAM"
+}
+
+
+### видалити товар
+DELETE {{baseUrl}}/api/products/2
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+
+
+
+### створити товар - помил
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Should Fail Product",
+  "description": "Regular user should not be allowed to create products"
+}
+
+
+### створити товар без авторизації
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Should Fail Unauthenticated",
+  "description": "No auth token provided"
+}
+
+
+### оновити товар  -помил
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Attempted edit by user",
+  "description": "Should fail"
+}
+
+
+### видалити товар  помил
+DELETE {{baseUrl}}/api/products/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+### створити нове замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 2, "quantity": 1 }
+  ]
+}
+
+
+### переглянути замовлення
+GET {{baseUrl}}/api/orders/mine
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Переглянути інформацію
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Перегляд токена
+GET {{baseUrl}}/ui/token
+
+
+
+### опис = назва
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Mouse",
+  "description": "mouse"
+}
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+Content-Type: application/json
+
+{"items":[{"productId":1,"quantity":2}]}
+
+
+### підготовка замовлення
+GET {{baseUrl}}/api/orders/1/fulfillment
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
+}
+
+### результат обробки події
+GET http://localhost:8082/notifications
+
+
+### ціна товару
+GET {{baseUrl}}/api/products/1/price
+
+### залишок товару
+GET {{baseUrl}}/api/products/1/stock
+
+### сума замовлення зі знижкою
+GET {{baseUrl}}/api/orders/1/total
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### історія змін товару (ADMIN)
+GET {{baseUrl}}/api/admin/history/products/1
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+### історія замовлення (ADMIN)
+GET {{baseUrl}}/api/admin/history/orders/1
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+### запуск імпорту CSV з директорії shop.import.directory (202 + executionId)
+POST {{baseUrl}}/api/admin/imports/products?file=products.csv
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+### повторний запуск того ж файлу (409 без force)
+POST {{baseUrl}}/api/admin/imports/products?file=products.csv&force=true
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+### статус імпорту
+GET {{baseUrl}}/api/admin/imports/1
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+### Creating
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJCTzdfR2VJaVI5NHE4dW82bms5UW5IRUxDbnFEbDdHNWh4VC04MENLYzRNIn0.eyJleHAiOjE3OTYzMTMwMjIsImlhdCI6MTc5NjMxMjcyMiwianRpIjoiMDkwNjhiMDMtYzY3OS00MTQ1LWJhOTItYTEwODI0ZjBmMTBkIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiIyMGJjMWZmMS0yYmFjLTQ5Y2QtYWFjMi01YWZhNDJjNTZiZjciLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiJhMDRmOWY2ZC01N2RhLTQ1OGItYWUxNi0yY2YzNmNlMDkwY2YiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiJhMDRmOWY2ZC01N2RhLTQ1OGItYWUxNi0yY2YzNmNlMDkwY2YiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.L8dkFG0m3Oct9n2nIZms4Ct3omc3AW6sTukoRiLIXlwSruImVbkECPuNG19_4f_96XGZnq3u0JBBjscR9XZ_pe3jzdBj6e1bTQ6unbb4ti7Xzz6vl9b7FWIhPvFLZGzs0UlBl2f35WYLiTVQK60_Rg8A-QUsxsYeGLXh0m67VytBqdBY8WahxPqJxwQ7OSCjq2jp3UiDYXfZDEhaffljEopVPVM0-BdPcQ1Q5dSBX1_GYel8P35xoS0GPRBKLnO5zWG2mtZGqSFr6Hy7kQGZMwjYtITALbGl8aDuALWwkuEYybFYM18WepAhB7OrNnmwcbL187O1V38WAjpwaayPmw
+
+{
+  "name": "ОбєктА",
+  "description": "Опис А"
+}
+
+### Update
+PUT {{baseUrl}}/api/products/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJCTzdfR2VJaVI5NHE4dW82bms5UW5IRUxDbnFEbDdHNWh4VC04MENLYzRNIn0.eyJleHAiOjE3OTYzMTMwMjIsImlhdCI6MTc5NjMxMjcyMiwianRpIjoiMDkwNjhiMDMtYzY3OS00MTQ1LWJhOTItYTEwODI0ZjBmMTBkIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiIyMGJjMWZmMS0yYmFjLTQ5Y2QtYWFjMi01YWZhNDJjNTZiZjciLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiJhMDRmOWY2ZC01N2RhLTQ1OGItYWUxNi0yY2YzNmNlMDkwY2YiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiJhMDRmOWY2ZC01N2RhLTQ1OGItYWUxNi0yY2YzNmNlMDkwY2YiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.L8dkFG0m3Oct9n2nIZms4Ct3omc3AW6sTukoRiLIXlwSruImVbkECPuNG19_4f_96XGZnq3u0JBBjscR9XZ_pe3jzdBj6e1bTQ6unbb4ti7Xzz6vl9b7FWIhPvFLZGzs0UlBl2f35WYLiTVQK60_Rg8A-QUsxsYeGLXh0m67VytBqdBY8WahxPqJxwQ7OSCjq2jp3UiDYXfZDEhaffljEopVPVM0-BdPcQ1Q5dSBX1_GYel8P35xoS0GPRBKLnO5zWG2mtZGqSFr6Hy7kQGZMwjYtITALbGl8aDuALWwkuEYybFYM18WepAhB7OrNnmwcbL187O1V38WAjpwaayPmw
+
+{
+  "name": "ОбєктА",
+  "description": "новий опис 1 А"
+}
+
+### add and mod
+GET {{baseUrl}}/api/admin/history/products/5
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJCTzdfR2VJaVI5NHE4dW82bms5UW5IRUxDbnFEbDdHNWh4VC04MENLYzRNIn0.eyJleHAiOjE3OTYzMTQxMzAsImlhdCI6MTc5NjMxMzgzMCwianRpIjoiMTk0YTc0MTUtZjUwZC00MGNjLTlkNTctYWYzNDdmNjA5ZmRjIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiIyMGJjMWZmMS0yYmFjLTQ5Y2QtYWFjMi01YWZhNDJjNTZiZjciLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiJhODExNmRkNC1jOGVhLTRmODQtODBjZS1kMWUzMmZkYmEzZjUiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiJhODExNmRkNC1jOGVhLTRmODQtODBjZS1kMWUzMmZkYmEzZjUiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.JbZlVI6vghyFgB4gnGBiTL0cQXeTRXPkRL_DoA4mewsIxJunSjEoCtRzLWVte0A3cR8JPQhd5ILr0LIo9bmX-AMeUUanvBu69KlNSVRv_pe4ayHGG9Qm0lEaYFXQCb3RNV4my0cg56zENk_kjW_tFE0LSlNXgvMrWVX9y9NacYffjZuomImAOvdvfaD9-ukSapo29IfliMcgZG6IKt50385r1FBrCBybE5Yix4kc2a1GZdZWivk89G2H1QqvPZca2EXdj7QND2Cc5paF_y3Dv9Duy0lvH0Y4AXgYjEUS1-HwHBtGEO9LHQM_slpe8fbd1syO15O-jMMT3WpQNoMAbw
+
+
+### post
+POST {{baseUrl}}/api/admin/imports/products?file=products.csv
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJCTzdfR2VJaVI5NHE4dW82bms5UW5IRUxDbnFEbDdHNWh4VC04MENLYzRNIn0.eyJleHAiOjE3OTYzMTQxMzAsImlhdCI6MTc5NjMxMzgzMCwianRpIjoiMTk0YTc0MTUtZjUwZC00MGNjLTlkNTctYWYzNDdmNjA5ZmRjIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiIyMGJjMWZmMS0yYmFjLTQ5Y2QtYWFjMi01YWZhNDJjNTZiZjciLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiJhODExNmRkNC1jOGVhLTRmODQtODBjZS1kMWUzMmZkYmEzZjUiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiJhODExNmRkNC1jOGVhLTRmODQtODBjZS1kMWUzMmZkYmEzZjUiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.JbZlVI6vghyFgB4gnGBiTL0cQXeTRXPkRL_DoA4mewsIxJunSjEoCtRzLWVte0A3cR8JPQhd5ILr0LIo9bmX-AMeUUanvBu69KlNSVRv_pe4ayHGG9Qm0lEaYFXQCb3RNV4my0cg56zENk_kjW_tFE0LSlNXgvMrWVX9y9NacYffjZuomImAOvdvfaD9-ukSapo29IfliMcgZG6IKt50385r1FBrCBybE5Yix4kc2a1GZdZWivk89G2H1QqvPZca2EXdj7QND2Cc5paF_y3Dv9Duy0lvH0Y4AXgYjEUS1-HwHBtGEO9LHQM_slpe8fbd1syO15O-jMMT3WpQNoMAbw
+
+### get from products.csv
+GET {{baseUrl}}/api/admin/imports/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJCTzdfR2VJaVI5NHE4dW82bms5UW5IRUxDbnFEbDdHNWh4VC04MENLYzRNIn0.eyJleHAiOjE3OTYzMTQ2MDksImlhdCI6MTc5NjMxNDMwOSwianRpIjoiNjZiYzFjYTctMGIyNy00MTRhLTlmYjktNzliYzc0MTk5ZDgzIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiIyMGJjMWZmMS0yYmFjLTQ5Y2QtYWFjMi01YWZhNDJjNTZiZjciLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiI3NDU2MWM4NC1mYzI5LTRlMGYtOWQ2ZC0yY2MyMmFhNTgyMDUiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiI3NDU2MWM4NC1mYzI5LTRlMGYtOWQ2ZC0yY2MyMmFhNTgyMDUiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.SUgSWQT6T_OcRqPdNf5A1dMpC-I5_L1q2wjAClE2Wn9vq4aSSLYwzoMVXXduAaN87fo2Eka4ee6r-dtVoqHm_kmoZrRdAmfAGjbH9JCR4DTSHBbJPNc03rjejWvYtsYwo38DDVG8lk7YRomFPxQXmaAIUFnXXwiK8oChKs8_pcDM4XPReDsCw9CFODhpmeJIfNqSpjrkPy80u6hK-2ewFL4U4lfvwNQ3szYiVaHcCg3rbjm1qfzlHuNCYO2F0LscZO54WHzhwxqsIPApdqHZAM0ujLqiKcJEjQ3UAEw2ntoGQFx8p3vYqxHMqCZbuL1jPfK53JOgtOgUQZh1YXWeOg

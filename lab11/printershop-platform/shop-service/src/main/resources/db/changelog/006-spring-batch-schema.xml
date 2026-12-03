@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="006-create-spring-batch-schema" author="course">
+        <createSequence sequenceName="batch_job_instance_seq" startValue="1" incrementBy="1"/>
+        <createSequence sequenceName="batch_job_execution_seq" startValue="1" incrementBy="1"/>
+        <createSequence sequenceName="batch_step_execution_seq" startValue="1" incrementBy="1"/>
+        <createTable tableName="batch_job_instance">
+            <column name="job_instance_id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="version" type="BIGINT"/>
+            <column name="job_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="job_key" type="VARCHAR(32)"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="batch_job_instance" columnNames="job_name, job_key"
+                             constraintName="job_inst_un"/>
+        <createTable tableName="batch_job_execution">
+            <column name="job_execution_id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="version" type="BIGINT"/>
+            <column name="job_instance_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="create_time" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="start_time" type="TIMESTAMP"></column>
+            <column name="end_time" type="TIMESTAMP"></column>
+            <column name="status" type="VARCHAR(10)"></column>
+            <column name="exit_code" type="VARCHAR(2500)"></column>
+            <column name="exit_message" type="VARCHAR(2500)"></column>
+            <column name="last_updated" type="TIMESTAMP"></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="batch_job_execution" baseColumnNames="job_instance_id"
+                                 constraintName="job_inst_exec_fk"
+                                 referencedTableName="batch_job_instance" referencedColumnNames="job_instance_id"/>
+        <createTable tableName="batch_job_execution_params">
+            <column name="job_execution_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="parameter_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="parameter_type" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="parameter_value" type="VARCHAR(2500)"></column>
+            <column name="identifying" type="CHAR(1)"><constraints nullable="false"/></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="batch_job_execution_params" baseColumnNames="job_execution_id"
+                                 constraintName="job_exec_params_fk"
+                                 referencedTableName="batch_job_execution" referencedColumnNames="job_execution_id"/>
+        <createTable tableName="batch_step_execution">
+            <column name="step_execution_id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="version" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="step_name" type="VARCHAR(100)"><constraints nullable="false"/></column>
+            <column name="job_execution_id" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="create_time" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="start_time" type="TIMESTAMP"></column>
+            <column name="end_time" type="TIMESTAMP"></column>
+            <column name="status" type="VARCHAR(10)"></column>
+            <column name="commit_count" type="BIGINT"></column>
+            <column name="read_count" type="BIGINT"></column>
+            <column name="filter_count" type="BIGINT"></column>
+            <column name="write_count" type="BIGINT"></column>
+            <column name="read_skip_count" type="BIGINT"></column>
+            <column name="write_skip_count" type="BIGINT"></column>
+            <column name="process_skip_count" type="BIGINT"></column>
+            <column name="rollback_count" type="BIGINT"></column>
+            <column name="exit_code" type="VARCHAR(2500)"></column>
+            <column name="exit_message" type="VARCHAR(2500)"></column>
+            <column name="last_updated" type="TIMESTAMP"></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="batch_step_execution" baseColumnNames="job_execution_id"
+                                 constraintName="job_exec_step_fk"
+                                 referencedTableName="batch_job_execution" referencedColumnNames="job_execution_id"/>
+        <createTable tableName="batch_step_execution_context">
+            <column name="step_execution_id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="short_context" type="VARCHAR(2500)"><constraints nullable="false"/></column>
+            <column name="serialized_context" type="CLOB"></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="batch_step_execution_context" baseColumnNames="step_execution_id"
+                                 constraintName="step_exec_ctx_fk"
+                                 referencedTableName="batch_step_execution" referencedColumnNames="step_execution_id"/>
+        <createTable tableName="batch_job_execution_context">
+            <column name="job_execution_id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="short_context" type="VARCHAR(2500)"><constraints nullable="false"/></column>
+            <column name="serialized_context" type="CLOB"></column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="batch_job_execution_context" baseColumnNames="job_execution_id"
+                                 constraintName="job_exec_ctx_fk"
+                                 referencedTableName="batch_job_execution" referencedColumnNames="job_execution_id"/>
+    </changeSet>
+</databaseChangeLog>
