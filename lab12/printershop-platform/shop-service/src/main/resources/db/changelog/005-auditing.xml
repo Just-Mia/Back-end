@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="005-add-audit-columns" author="course">
+        <addColumn tableName="products">
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(128)"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(128)"/>
+        </addColumn>
+        <addColumn tableName="order_items">
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(128)"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(128)"/>
+        </addColumn>
+        <addColumn tableName="orders">
+            <column name="created_by" type="VARCHAR(128)"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(128)"/>
+        </addColumn>
+        <sql>
+            UPDATE products SET created_at = CURRENT_TIMESTAMP, created_by = 'system',
+                updated_at = CURRENT_TIMESTAMP, updated_by = 'system';
+            UPDATE orders SET created_by = customer_username, updated_at = created_at,
+                updated_by = customer_username;
+            UPDATE order_items SET
+                created_at = (SELECT o.created_at FROM orders o WHERE o.id = order_items.order_id),
+                created_by = (SELECT o.customer_username FROM orders o WHERE o.id = order_items.order_id),
+                updated_at = (SELECT o.created_at FROM orders o WHERE o.id = order_items.order_id),
+                updated_by = (SELECT o.customer_username FROM orders o WHERE o.id = order_items.order_id);
+        </sql>
+    </changeSet>
+    <changeSet id="005-create-revinfo" author="course">
+        <createSequence sequenceName="revinfo_seq" startValue="1" incrementBy="1"/>
+        <createTable tableName="revinfo">
+            <column name="rev" type="INT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="revtstmp" type="BIGINT"><constraints nullable="false"/></column>
+            <column name="author" type="VARCHAR(128)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="005-create-products-aud" author="course">
+        <createTable tableName="products_aud">
+            <column name="id" type="INT"><constraints nullable="false"/></column>
+            <column name="rev" type="INT"><constraints nullable="false"/></column>
+            <column name="revtype" type="SMALLINT"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(128)"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(128)"/>
+        </createTable>
+        <addPrimaryKey tableName="products_aud" columnNames="id, rev" constraintName="pk_products_aud"/>
+        <addForeignKeyConstraint baseTableName="products_aud" baseColumnNames="rev"
+                                 constraintName="fk_products_aud_rev"
+                                 referencedTableName="revinfo" referencedColumnNames="rev"/>
+    </changeSet>
+    <changeSet id="005-create-orders-aud" author="course">
+        <createTable tableName="orders_aud">
+            <column name="id" type="INT"><constraints nullable="false"/></column>
+            <column name="rev" type="INT"><constraints nullable="false"/></column>
+            <column name="revtype" type="SMALLINT"/>
+            <column name="customer_username" type="VARCHAR(255)"/>
+            <column name="follow_up_sent_at" type="TIMESTAMP"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(128)"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(128)"/>
+        </createTable>
+        <addPrimaryKey tableName="orders_aud" columnNames="id, rev" constraintName="pk_orders_aud"/>
+        <addForeignKeyConstraint baseTableName="orders_aud" baseColumnNames="rev"
+                                 constraintName="fk_orders_aud_rev"
+                                 referencedTableName="revinfo" referencedColumnNames="rev"/>
+    </changeSet>
+    <changeSet id="005-create-order_items-aud" author="course">
+        <createTable tableName="order_items_aud">
+            <column name="id" type="INT"><constraints nullable="false"/></column>
+            <column name="rev" type="INT"><constraints nullable="false"/></column>
+            <column name="revtype" type="SMALLINT"/>
+            <column name="quantity" type="INT"/>
+            <column name="order_id" type="INT"/>
+            <column name="product_id" type="INT"/>
+            <column name="created_at" type="TIMESTAMP"/>
+            <column name="created_by" type="VARCHAR(128)"/>
+            <column name="updated_at" type="TIMESTAMP"/>
+            <column name="updated_by" type="VARCHAR(128)"/>
+        </createTable>
+        <addPrimaryKey tableName="order_items_aud" columnNames="id, rev" constraintName="pk_order_items_aud"/>
+        <addForeignKeyConstraint baseTableName="order_items_aud" baseColumnNames="rev"
+                                 constraintName="fk_order_items_aud_rev"
+                                 referencedTableName="revinfo" referencedColumnNames="rev"/>
+    </changeSet>
+</databaseChangeLog>

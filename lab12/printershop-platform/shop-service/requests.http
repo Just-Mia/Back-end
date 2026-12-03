@@ -1,0 +1,223 @@
+
+@baseUrl = http://localhost:8080
+@keycloakUrl = http://localhost:8081/realms/course-realm
+
+### отримання токена
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=admin&password=admin123
+
+### отримання токена юзер
+POST {{keycloakUrl}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=backend-app&username=customer&password=customer123
+
+
+
+
+### список усіх
+GET {{baseUrl}}/api/products
+
+
+###  за ID
+GET {{baseUrl}}/api/products/1
+
+
+
+
+### створити новий
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Wireless Mouse",
+  "description": "Ergonomic wireless optical mouse"
+}
+
+
+### оновити товар
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Updated Laptop Model",
+  "description": "High performance laptop with upgraded 32GB RAM"
+}
+
+
+### видалити товар
+DELETE {{baseUrl}}/api/products/2
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+
+
+
+### створити товар - помил
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Should Fail Product",
+  "description": "Regular user should not be allowed to create products"
+}
+
+
+### створити товар без авторизації
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Should Fail Unauthenticated",
+  "description": "No auth token provided"
+}
+
+
+### оновити товар  -помил
+PUT {{baseUrl}}/api/products/1
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "name": "Attempted edit by user",
+  "description": "Should fail"
+}
+
+
+### видалити товар  помил
+DELETE {{baseUrl}}/api/products/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+### створити нове замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 2, "quantity": 1 }
+  ]
+}
+
+
+### переглянути замовлення
+GET {{baseUrl}}/api/orders/mine
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Переглянути інформацію
+GET {{baseUrl}}/api/orders/1
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### Перегляд токена
+GET {{baseUrl}}/ui/token
+
+
+
+### опис = назва
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+{
+  "name": "Mouse",
+  "description": "mouse"
+}
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+Content-Type: application/json
+
+{"items":[{"productId":1,"quantity":2}]}
+
+
+### підготовка замовлення
+GET {{baseUrl}}/api/orders/1/fulfillment
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+
+
+
+
+
+### створити замовлення
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
+}
+
+### результат обробки події
+GET http://localhost:8082/notifications
+
+
+### ціна товару
+GET {{baseUrl}}/api/products/1/price
+
+### залишок товару
+GET {{baseUrl}}/api/products/1/stock
+
+### сума замовлення зі знижкою
+GET {{baseUrl}}/api/orders/1/total
+Authorization: Bearer PASTE_USER_TOKEN_HERE
+
+
+### історія змін товару
+GET {{baseUrl}}/api/admin/history/products/1
+Authorization: Bearer PASTE_ADMIN_TOKEN_HERE
+
+### історія замовлення
+GET {{baseUrl}}/api/admin/history/orders/1
+Authorization: Bearer
+
+### запуск імпорту CSV з директорії
+POST {{baseUrl}}/api/admin/imports/products?file=products.csv
+Authorization: Bearer
+
+### повторний запуск файлу
+POST {{baseUrl}}/api/admin/imports/products?file=products.csv&force=true
+Authorization: Bearer
+
+### статус імпорту
+GET {{baseUrl}}/api/admin/imports/1
+Authorization: Bearer
+
+### рахунок клієнта у PDF
+GET {{baseUrl}}/api/orders/1/invoice
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJUM3NEZzhrRkd4TURCaHVfaHk5aDNYUHVrMnZTSWlqUUU2SkUyNnBuLVpVIn0.eyJleHAiOjE3OTYzMjY4NjEsImlhdCI6MTc5NjMyNjU2MSwianRpIjoiNmRlYmVhOWQtYWMzYS00MGVkLWI3OWQtZGI5OGMyZjRjNTUwIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI2MGY5MWE2Yi04MTUwLTQ2NzAtOWM3ZS05OGQxNGU1NjBkODkiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiIyYjhmMmE0MS1lMzVhLTQxNDktYmViMy0xYTAyMGUxMThlMzAiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiIyYjhmMmE0MS1lMzVhLTQxNDktYmViMy0xYTAyMGUxMThlMzAiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.GNuCJWx5oyhngbJNiZh_bFEXhObjEQXn114pPzAGO9kAQosvHIkYVmfk7cdzlRz1GXi7eziadGrtVqaPOqhAxLVppdawJmiJGaqbpE6T4oKfZMrQHJDJAlK-nP0-Sno0Pd25399g3lgtsTF4YCp-oG8xUqPpbVZqlVVofnJv_6lRGUWqHiLe334TjiRgJYo_wwGjFApcOmMLeS3D4TUx39U88Mbr2vgccpIsf4PgaHrSAaNCO083z5QDRUI4a7UjvMdeEENQB8wgVtciTqQVFDPPgIGAoAEuecXMIcodQgqh_gTZ2_fYKlUJJPYd6rEN3IL0OLAjj4gj-ZErioTRmA
+
+>> invoice-1.pdf
+
+### підтвердження замовлення у PDF
+GET {{baseUrl}}/api/orders/1/confirmation
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJUM3NEZzhrRkd4TURCaHVfaHk5aDNYUHVrMnZTSWlqUUU2SkUyNnBuLVpVIn0.eyJleHAiOjE3OTYzMjY4NjEsImlhdCI6MTc5NjMyNjU2MSwianRpIjoiNmRlYmVhOWQtYWMzYS00MGVkLWI3OWQtZGI5OGMyZjRjNTUwIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI2MGY5MWE2Yi04MTUwLTQ2NzAtOWM3ZS05OGQxNGU1NjBkODkiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiIyYjhmMmE0MS1lMzVhLTQxNDktYmViMy0xYTAyMGUxMThlMzAiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiIyYjhmMmE0MS1lMzVhLTQxNDktYmViMy0xYTAyMGUxMThlMzAiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.GNuCJWx5oyhngbJNiZh_bFEXhObjEQXn114pPzAGO9kAQosvHIkYVmfk7cdzlRz1GXi7eziadGrtVqaPOqhAxLVppdawJmiJGaqbpE6T4oKfZMrQHJDJAlK-nP0-Sno0Pd25399g3lgtsTF4YCp-oG8xUqPpbVZqlVVofnJv_6lRGUWqHiLe334TjiRgJYo_wwGjFApcOmMLeS3D4TUx39U88Mbr2vgccpIsf4PgaHrSAaNCO083z5QDRUI4a7UjvMdeEENQB8wgVtciTqQVFDPPgIGAoAEuecXMIcodQgqh_gTZ2_fYKlUJJPYd6rEN3IL0OLAjj4gj-ZErioTRmA
+
+>> confirmation-1.pdf
+
+### адміністративний PDF-звіт
+GET {{baseUrl}}/api/admin/reports/orders.pdf
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJUM3NEZzhrRkd4TURCaHVfaHk5aDNYUHVrMnZTSWlqUUU2SkUyNnBuLVpVIn0.eyJleHAiOjE3OTYzMjczOTcsImlhdCI6MTc5NjMyNzA5NywianRpIjoiNjNlMzY2MjAtNjVjNi00ZmFkLTg0ZmUtZDgwMzlhNDk5YTc4IiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI2MGY5MWE2Yi04MTUwLTQ2NzAtOWM3ZS05OGQxNGU1NjBkODkiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiI3N2I0ODY5MS01M2NhLTQ1NTQtODA1MC1kOTM4NmFiNGU4ZDkiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiI3N2I0ODY5MS01M2NhLTQ1NTQtODA1MC1kOTM4NmFiNGU4ZDkiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.vM-hpdQEBnDFj9Aka7aoT0EVBkADgpQ3NMcXAmYC7KHlTKJ6XvlWECMuLrDfMYp0C--Y1XIiGPu-ZQIjsEaIsecOmjV_TJDzhTKOZoKbwIvmuimY88g5J3OfMEc96Ttj6Bg7_waNDq2Bi68pMXiEhIM-Qyy1lzqsKSkuQemWRAs6rbZcUKYNypFjxJWmcW1f_GNzLmM22nUoqZpLyu9CWjbEU32yi4nMY5O-BvJRwcgtDwvEi7Vr9Sxv6gEbJO4LIG9Alefz1NKqnhiJqriSCtbghHjDF_CNgDglEK5xUUMY0siL7onOFGDIK1QnwA-scZt6Sci_6ouAtl0TJvLgjg
+
+>> orders.pdf
+
+### експорт усіх замовлень у CSV
+GET {{baseUrl}}/api/admin/reports/orders.csv
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJUM3NEZzhrRkd4TURCaHVfaHk5aDNYUHVrMnZTSWlqUUU2SkUyNnBuLVpVIn0.eyJleHAiOjE3OTYzMjY4NjEsImlhdCI6MTc5NjMyNjU2MSwianRpIjoiNmRlYmVhOWQtYWMzYS00MGVkLWI3OWQtZGI5OGMyZjRjNTUwIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MDgxL3JlYWxtcy9jb3Vyc2UtcmVhbG0iLCJzdWIiOiI2MGY5MWE2Yi04MTUwLTQ2NzAtOWM3ZS05OGQxNGU1NjBkODkiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJiYWNrZW5kLWFwcCIsInNlc3Npb25fc3RhdGUiOiIyYjhmMmE0MS1lMzVhLTQxNDktYmViMy0xYTAyMGUxMThlMzAiLCJhY3IiOiIxIiwiYWxsb3dlZC1vcmlnaW5zIjpbImh0dHA6Ly9sb2NhbGhvc3Q6ODA4MCJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsiQURNSU4iLCJVU0VSIl19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiIyYjhmMmE0MS1lMzVhLTQxNDktYmViMy0xYTAyMGUxMThlMzAiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6ImFkIG1pbiIsInByZWZlcnJlZF91c2VybmFtZSI6ImFkbWluIiwiZ2l2ZW5fbmFtZSI6ImFkIiwiZmFtaWx5X25hbWUiOiJtaW4iLCJlbWFpbCI6ImFkbWluQHRlc3QuY29tIn0.GNuCJWx5oyhngbJNiZh_bFEXhObjEQXn114pPzAGO9kAQosvHIkYVmfk7cdzlRz1GXi7eziadGrtVqaPOqhAxLVppdawJmiJGaqbpE6T4oKfZMrQHJDJAlK-nP0-Sno0Pd25399g3lgtsTF4YCp-oG8xUqPpbVZqlVVofnJv_6lRGUWqHiLe334TjiRgJYo_wwGjFApcOmMLeS3D4TUx39U88Mbr2vgccpIsf4PgaHrSAaNCO083z5QDRUI4a7UjvMdeEENQB8wgVtciTqQVFDPPgIGAoAEuecXMIcodQgqh_gTZ2_fYKlUJJPYd6rEN3IL0OLAjj4gj-ZErioTRmA
+
+>> orders.csv

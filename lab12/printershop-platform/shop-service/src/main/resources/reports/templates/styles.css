@@ -1,0 +1,96 @@
+@page {
+    size: A4;
+    margin: 18mm 15mm 20mm 15mm;
+    @bottom-left {
+        content: "Printershop";
+        font-family: "Noto Sans", sans-serif;
+        font-size: 8pt;
+        color: #6b7280;
+    }
+    @bottom-right {
+        content: "Сторінка " counter(page) " з " counter(pages);
+        font-family: "Noto Sans", sans-serif;
+        font-size: 8pt;
+        color: #6b7280;
+    }
+}
+
+body {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 10pt;
+    color: #111827;
+}
+
+h1 {
+    font-size: 17pt;
+    margin: 2mm 0 4mm 0;
+}
+
+.header {
+    border-bottom: 1.5pt solid #1f2937;
+    padding-bottom: 4mm;
+    margin-bottom: 6mm;
+}
+
+.brand {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #1f2937;
+}
+
+.meta td {
+    padding: 0.8mm 5mm 0.8mm 0;
+    vertical-align: top;
+}
+
+table.grid {
+    width: 100%;
+    border-collapse: collapse;
+    /* openhtmltopdf повторює thead на кожній сторінці лише з цією властивістю */
+    -fs-table-paginate: paginate;
+}
+
+table.grid th,
+table.grid td {
+    border: 0.5pt solid #9ca3af;
+    padding: 2mm 2.5mm;
+}
+
+table.grid th {
+    background-color: #e5e7eb;
+    text-align: left;
+}
+
+thead {
+    display: table-header-group;
+}
+
+tr {
+    page-break-inside: avoid;
+}
+
+.num {
+    text-align: right;
+}
+
+table.summary {
+    width: 45%;
+    margin-left: 55%;
+    margin-top: 6mm;
+    border-collapse: collapse;
+}
+
+table.summary td {
+    padding: 1.5mm 2.5mm;
+}
+
+table.summary tr.total td {
+    font-weight: bold;
+    border-top: 1pt solid #1f2937;
+}
+
+.note {
+    margin-top: 10mm;
+    font-size: 8pt;
+    color: #6b7280;
+}

@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package printershop.catalog;
+
+option java_multiple_files = true;
+option java_package = "com.example.printershop.catalog.grpc";
+option java_outer_classname = "CatalogProto";
+
+service CatalogData {
+  rpc GetPrice (ProductRef) returns (PriceReply);
+  rpc GetStock (ProductRef) returns (StockReply);
+  rpc GetDiscount (CustomerRef) returns (DiscountReply);
+}
+
+message ProductRef {
+  int32 product_id = 1;
+}
+
+message CustomerRef {
+  string username = 1;
+}
+
+message PriceReply {
+  int32 product_id = 1;
+  string amount = 2;
+  string currency = 3;
+}
+
+message StockReply {
+  int32 product_id = 1;
+  int32 available = 2;
+}
+
+message DiscountReply {
+  string username = 1;
+  int32 percent = 2;
+}
