@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="004-create-idempotency-records" author="course">
+        <createTable tableName="idempotency_records">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="VARCHAR(128)"><constraints nullable="false"/></column>
+            <column name="idempotency_key" type="VARCHAR(255)"><constraints nullable="false"/></column>
+            <column name="status_code" type="INT"/>
+            <column name="content_type" type="VARCHAR(255)"/>
+            <column name="response_body" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="idempotency_records"
+                             columnNames="username, idempotency_key"
+                             constraintName="uq_idempotency_user_key"/>
+    </changeSet>
+
+    <changeSet id="004-create-shedlock" author="course">
+        <createTable tableName="shedlock">
+            <column name="name" type="VARCHAR(64)">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="lock_until" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="locked_at" type="TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="locked_by" type="VARCHAR(255)"><constraints nullable="false"/></column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

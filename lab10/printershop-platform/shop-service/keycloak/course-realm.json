@@ -1,0 +1,39 @@
+{
+  "realm": "course-realm",
+  "enabled": true,
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      { "name": "USER", "description": "Regular authenticated customer" },
+      { "name": "ADMIN", "description": "Can manage the filament/equipment catalog" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "backend-app",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [ "http://localhost:8080/*" ],
+      "webOrigins": [ "http://localhost:8080" ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "admin123", "temporary": false } ],
+      "realmRoles": [ "ADMIN", "USER" ]
+    },
+    {
+      "username": "customer",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [ { "type": "password", "value": "customer123", "temporary": false } ],
+      "realmRoles": [ "USER" ]
+    }
+  ]
+}
